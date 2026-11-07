@@ -3,6 +3,7 @@ from typing import Any
 import streamlit as st
 from pandas import DataFrame
 
+from garmin.charts.tools import create_histogram
 from garmin.streamlit_helpers.components import get_pagination, track_visit
 from garmin.streamlit_helpers.constants import ACTIVITY_ATTR_COLUMNS
 from garmin.streamlit_helpers.load import load_activity_df
@@ -12,7 +13,7 @@ from garmin.streamlit_helpers.model import (
     stream_metrics,
 )
 from garmin.streamlit_helpers.nagivation import breadcrumbs
-from garmin.utils.misc import filter_mapping
+from garmin.utils.misc import filter_mapping, prettify
 from garmin.utils.pandas_helpers import (
     aggregate_df_named_column,
     filter_dataframe,
@@ -122,9 +123,39 @@ def main() -> None:
     st.header("Overview", text_alignment="center")
     df = load_activity_df()
     render_activities_metrics(df)
-    filters = get_activity_filter(df)
-    activity_df = filter_dataframe(df, filters)
-    show_latest_activities(activity_df)
+    with st.container(border=True):
+        _, segmented_control_col = st.columns([5, 1])
+        state = segmented_control_col.segmented_control(
+            label="",
+            options=["History", "Histogram"],
+            selection_mode="single",
+            default="History",
+            label_visibility="hidden",
+        )
+        if state == "History":
+            st.header("Activity History")
+            filters = get_activity_filter(df)
+            activity_df = filter_dataframe(df, filters)
+            show_latest_activities(activity_df)
+        else:
+            st.header("Activity Histogram")
+            year = get_current_month().year
+            activity_df = filter_dataframe(df, {"year": year})
+            agg_df = aggregate_df_named_column(
+                activity_df,
+                "activity_type",
+                "activity_type",
+                col_name="units",
+                agg_func="count",
+                sort_asc=False,
+            )
+            agg_df.columns = [prettify(col) for col in agg_df.columns]
+            fig = create_histogram(
+                agg_df,
+                f"Exercised Activities in {year}",
+                "%{y} %{x} units exercised<extra></extra>",
+            )
+            st.plotly_chart(fig)
 
 
 if __name__ == "__main__":

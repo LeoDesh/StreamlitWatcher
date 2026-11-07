@@ -148,7 +148,11 @@ def aggregate_df_named_column(
     col_name = col_name if col_name else value_col
     aggregation_mapping = {col_name: (value_col, agg_func)}
     df = aggregrate_df_by_dict(df, groupby_col, aggregation_mapping)
-    return df if sort_asc is None else df.sort_values(by=col_name, ascending=sort_asc)
+    return (
+        df
+        if sort_asc is None
+        else df.sort_values(by=col_name, ascending=sort_asc).reset_index(drop=True)
+    )
 
 
 def aggregrate_df_by_dict(

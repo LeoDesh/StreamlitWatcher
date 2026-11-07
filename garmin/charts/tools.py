@@ -201,6 +201,8 @@ def create_gantt_chart(
         yaxis={"title": None, "showticklabels": False},
         legend_title_text=prettify(category_col),
     )
+    hovertemplate = "%{y}</b> on %{base|%b %d, %Y}<br>"
+    fig.update_traces(hovertemplate=hovertemplate)
     return fig
 
 

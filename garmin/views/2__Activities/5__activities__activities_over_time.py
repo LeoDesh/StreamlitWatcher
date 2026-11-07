@@ -144,9 +144,7 @@ def get_time_spent_metric(df: DataFrame, current_year: int) -> Metric:
 
 def get_different_activities_metric(df: DataFrame, current_year: int) -> Metric:
     number = df["activity_type"].nunique()
-    return Metric(
-        label=f"Number of different Activities in {current_year}", value=str(number)
-    )
+    return Metric(label=f"Unique Activities in {current_year}", value=str(number))
 
 
 def get_average_activities_per_month_metric(df: DataFrame, current_year: int) -> Metric:
@@ -159,7 +157,7 @@ def get_average_activities_per_month_metric(df: DataFrame, current_year: int) ->
     )
     average_activities_per_month = agg_df["total"].mean()
     return Metric(
-        label=f"Number of average monthly Activities in {current_year}",
+        label=f"Average Activities per month in {current_year}",
         value=f"{average_activities_per_month:.0f}",
     )
 
