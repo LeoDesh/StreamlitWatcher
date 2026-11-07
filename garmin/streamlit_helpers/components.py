@@ -375,6 +375,33 @@ def render_default_runs(
         render_runs_in_dialog(df, page_size, pagination_name, attribute_list, sort_list)
 
 
+@st.dialog(
+    title="Activity Drilldown",
+    width="large",
+    on_dismiss=lambda: reset_event_state(event=ChartEvents.ACTIVITY_DIALOG),
+)
+def render_activity_dialog(activity: str, df: DataFrame, page_size: int = 5) -> None:
+    header = f"Insights for {activity} Units"
+    st.subheader(header)
+    if df.empty:
+        st.info("In the selected timeframe there is no data available.")
+    else:
+        detail_activities = ["Cycling", "Running", "Walking", "Indoor Cycling"]
+        base_list = ["date", "time", "average_heart_rate"]
+        additional_list = (
+            ["distance", "speed"]
+            if activity in detail_activities
+            else ["max_heart_rate"]
+        )
+        attribute_list = [*base_list, *additional_list]
+        sort_list = (
+            ["date", "distance", "speed"] if activity in detail_activities else ["date"]
+        )
+        render_runs_in_dialog(
+            df, page_size, "activity_pagination", attribute_list, sort_list
+        )
+
+
 def render_runs_in_dialog(
     df: DataFrame,
     page_size: int,

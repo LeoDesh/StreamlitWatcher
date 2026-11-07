@@ -2,9 +2,14 @@ from typing import Any
 
 import streamlit as st
 from pandas import DataFrame
+from streamlit.typing import PlotlyState
 
 from garmin.charts.tools import create_histogram
-from garmin.streamlit_helpers.components import get_pagination, track_visit
+from garmin.streamlit_helpers.components import (
+    get_pagination,
+    render_activity_dialog,
+    track_visit,
+)
 from garmin.streamlit_helpers.constants import ACTIVITY_ATTR_COLUMNS
 from garmin.streamlit_helpers.load import load_activity_df
 from garmin.streamlit_helpers.model import (
@@ -13,6 +18,12 @@ from garmin.streamlit_helpers.model import (
     stream_metrics,
 )
 from garmin.streamlit_helpers.nagivation import breadcrumbs
+from garmin.streamlit_helpers.session_states import (
+    ChartEvents,
+    get_event_chart_name,
+    get_event_state,
+    set_event_state,
+)
 from garmin.utils.misc import filter_mapping, prettify
 from garmin.utils.pandas_helpers import (
     aggregate_df_named_column,
@@ -117,10 +128,21 @@ def render_activities_metrics(df: DataFrame) -> None:
     )
 
 
+def validate_streamlit_chart_selection(state: PlotlyState) -> tuple[Any, Any]:
+    if not (state and "selection" in state and "points" in state["selection"]):
+        return None
+    points = state.selection.points
+    if not points:
+        return (None, None)
+    clicked_point = points[0]
+    return (clicked_point.get("x"), clicked_point.get("y"))
+
+
 @track_visit
 def main() -> None:
     breadcrumbs(__file__)
     st.header("Overview", text_alignment="center")
+    set_event_state(ChartEvents.ACTIVITY_DIALOG)
     df = load_activity_df()
     render_activities_metrics(df)
     with st.container(border=True):
@@ -155,7 +177,22 @@ def main() -> None:
                 f"Exercised Activities in {year}",
                 "%{y} %{x} units exercised<extra></extra>",
             )
-            st.plotly_chart(fig)
+            event = st.plotly_chart(
+                fig,
+                width="stretch",
+                on_select="rerun",
+                key=get_event_chart_name(ChartEvents.ACTIVITY_DIALOG),
+                height=450,
+            )
+            activity, _ = validate_streamlit_chart_selection(event)
+            if not activity:
+                st.caption("Click on a activity to view the individual units.")
+                return
+            previously_selected_activity = get_event_state(ChartEvents.ACTIVITY_DIALOG)
+            if activity != previously_selected_activity:
+                set_event_state(ChartEvents.ACTIVITY_DIALOG)
+                df = filter_dataframe(df, {"activity_type": activity})
+                render_activity_dialog(activity, df, 5)
 
 
 if __name__ == "__main__":

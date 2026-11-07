@@ -1,5 +1,13 @@
 ### Changes
 
+### 0.6.3
+
+- added page tracking to every page
+- fixed issue with steps update
+- added segmented control for steps, distance and activities
+- steps & distance have a non cumulated chart
+- activities has a histogram grouped by activity types
+
 ### 0.6.2
 
 - fix activity update

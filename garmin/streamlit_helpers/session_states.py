@@ -10,6 +10,7 @@ class ChartEvents(StrEnum):
     DISTANCE_DIALOG = auto()
     PACE_RANGE_DIALOG = auto()
     DISTANCE_RANGE_DIALOG = auto()
+    ACTIVITY_DIALOG = auto()
 
 
 @dataclass
