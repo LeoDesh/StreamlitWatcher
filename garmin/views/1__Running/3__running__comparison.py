@@ -2,6 +2,7 @@ import streamlit as st
 from pandas import DataFrame
 
 from garmin.charts.tools import create_box_plot_chart
+from garmin.streamlit_helpers.components import track_visit
 from garmin.streamlit_helpers.load import load_running_df
 from garmin.streamlit_helpers.model import Metric, stream_metrics
 from garmin.streamlit_helpers.nagivation import breadcrumbs
@@ -49,6 +50,7 @@ def render_comparison_dashboard(df: DataFrame) -> None:
     st.plotly_chart(fig, width="stretch")
 
 
+@track_visit
 def main() -> None:
     breadcrumbs(__file__)
     st.header("Comparison")

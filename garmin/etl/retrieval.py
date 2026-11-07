@@ -196,5 +196,5 @@ def update_garmin_steps(garmin: DataClient) -> None:
     JOBS_LOGGER.info(
         f"Data Length {len(steps_data)}. Latest Date. {new_steps_df['Date'].max()}"
     )
-    df = extend_df_by_id(new_steps_df, steps_df, "Date")
+    df = extend_df_by_id(steps_df, new_steps_df, "Date")
     save_df_to_csv(df, STEPS_DATA_FILE)

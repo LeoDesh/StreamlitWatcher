@@ -87,6 +87,14 @@ def generate_dates_df(
     return DataFrame({date_column: date_range(min_date, max_date, freq=freq).date})
 
 
+def extend_dataframe_on_date_column(
+    df: DataFrame, date_column: str, freq: Literal["D", "MS"] = "MS"
+):
+    min_date, max_date = df[date_column].min(), df[date_column].max()
+    dates_df = generate_dates_df(min_date, max_date, freq=freq, date_column=date_column)
+    return dates_df.merge(df, how="left", on=date_column).fillna(0)
+
+
 def generate_daily_dates_df(selected_month: date, date_column: str = "Date"):
     min_date = get_first_day_of_month(selected_month)
     max_date = get_last_day_of_month(selected_month)

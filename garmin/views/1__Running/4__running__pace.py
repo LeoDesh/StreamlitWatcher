@@ -15,6 +15,7 @@ from garmin.charts.tools import (
 from garmin.streamlit_helpers.components import (
     render_pace_range_dialog,
     time_options_provider,
+    track_visit,
     validate_streamlit_chart_selection,
 )
 from garmin.streamlit_helpers.load import load_running_df
@@ -203,6 +204,7 @@ def render_pace_metrics_chart(df: DataFrame) -> None:
     st.plotly_chart(fig)
 
 
+@track_visit
 def main() -> None:
     df = load_running_df()
     breadcrumbs(__file__)

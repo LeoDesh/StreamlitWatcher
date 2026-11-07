@@ -4,6 +4,7 @@ import streamlit as st
 from pandas import DataFrame
 
 from garmin.charts.tools import create_gantt_chart, create_heat_map_monthly_axis
+from garmin.streamlit_helpers.components import track_visit
 from garmin.streamlit_helpers.load import load_activity_df
 from garmin.streamlit_helpers.model import (
     GridConfig,
@@ -14,8 +15,8 @@ from garmin.streamlit_helpers.model import (
 from garmin.streamlit_helpers.nagivation import breadcrumbs
 from garmin.utils.pandas_helpers import (
     aggregate_df_named_column,
+    extend_dataframe_on_date_column,
     filter_dataframe,
-    generate_dates_df,
     get_gantt_df,
     get_pivot_dataframe,
     get_unique_values_per_column,
@@ -75,12 +76,9 @@ def show_activities_timeline(df: DataFrame) -> None:
 
 def prepare_heatmap_df(df: DataFrame, category: str | list[str]) -> DataFrame:
     filters = {"activity_type": category} if category else {}
+    df = filter_dataframe(df, filters)
     df["time_in_hours"] = round(df["time_in_hours"], 2)
-    date_df = generate_dates_df(
-        df["monthly_date"].min(), df["monthly_date"].max(), "MS", "monthly_date"
-    )
-    filtered_df = filter_dataframe(df, filters)
-    df = date_df.merge(filtered_df, on="monthly_date", how="left")
+    df = extend_dataframe_on_date_column(df, "monthly_date")
     df["month"] = df["monthly_date"].apply(lambda x: x.month)
     df["year"] = df["monthly_date"].apply(lambda x: x.year)
     df["time_in_hours"] = df["time_in_hours"].fillna(0)
@@ -166,6 +164,7 @@ def get_average_activities_per_month_metric(df: DataFrame, current_year: int) ->
     )
 
 
+@track_visit
 def main() -> None:
     breadcrumbs(__file__)
     st.header("Activities over time", text_alignment="center")

@@ -2,10 +2,12 @@ import streamlit as st
 from pandas import DataFrame
 
 from garmin.streamlit_helpers.components import (
+    create_bar_chart,
     get_current_month_metric,
     get_heatmap,
     get_monthly_progression_figure,
     render_steps_dialog,
+    track_visit,
     validate_streamlit_chart_selection,
 )
 from garmin.streamlit_helpers.load import load_steps_df
@@ -22,7 +24,11 @@ from garmin.streamlit_helpers.session_states import (
     get_event_state,
     set_event_state,
 )
-from garmin.utils.pandas_helpers import aggregate_df_named_column, filter_dataframe
+from garmin.utils.pandas_helpers import (
+    aggregate_df_named_column,
+    extend_dataframe_on_date_column,
+    filter_dataframe,
+)
 from garmin.utils.time_utils import (
     get_first_of_current_year,
     get_previous_month,
@@ -84,15 +90,36 @@ def get_current_month_steps_metric(df: DataFrame) -> Metric:
     return get_current_month_metric(df, "Steps", ",.0f", "Steps")
 
 
-def render_monthly_progress(df: DataFrame, column: str) -> None:
+def render_monthly_progression_chart(df: DataFrame, column: str) -> None:
+    df = compute_monthly_steps(df)
+    fig = get_monthly_progression_figure(df, column)
+    st.plotly_chart(
+        fig,
+        width="stretch",
+        selection_mode="points",
+        height=400,
+    )
+
+
+def render_monthly_individual_chart(df: DataFrame, column: str):
     monthly_df = compute_monthly_steps(df)
-    fig = get_monthly_progression_figure(monthly_df, column)
+    monthly_df = extend_dataframe_on_date_column(monthly_df, "monthly_date")
+    monthly_df.rename(columns={"monthly_date": "month"}, inplace=True)
+    fig = create_bar_chart(
+        monthly_df,
+        "month",
+        column,
+        title="Monthly Steps covered",
+        title_include_x_col=False,
+        hovertemplate="%{y:,.0f} Steps covered in %{x|%b %Y} <extra></extra>",
+        show_x_title=False,
+    )
     event = st.plotly_chart(
         fig,
         width="stretch",
         selection_mode="points",
         on_select="rerun",
-        height=450,
+        height=400,
         key=get_event_chart_name(ChartEvents.STEPS_DIALOG),
     )
     month, _ = validate_streamlit_chart_selection(event)
@@ -107,18 +134,33 @@ def render_monthly_progress(df: DataFrame, column: str) -> None:
         render_steps_dialog(selected_month, df, 3)
 
 
+def render_monthly_progress(df: DataFrame) -> None:
+    _, segmention_col = st.columns([5, 1])
+    state = segmention_col.segmented_control(
+        label="",
+        options=["Individual", "Cumulated"],
+        default="Individual",
+        label_visibility="hidden",
+    )
+    if state == "Cumulated":
+        render_monthly_progression_chart(df, "steps")
+    else:
+        render_monthly_individual_chart(df, "steps")
+
+
+@track_visit
 def main() -> None:
     breadcrumbs(__file__)
     st.header("Monthly Steps Progress")
     set_event_state(ChartEvents.STEPS_DIALOG)
     df = load_steps_df()
     render_metrics(df)
-    grid = create_grid([GridConfig(columns=2)])
+    grid = create_grid([GridConfig(columns=1), GridConfig(columns=1)])
     with grid[0][0]:
-        render_monthly_progress(df, "steps")
-    with grid[0][1]:
+        render_monthly_progress(df)
+    with grid[1][0]:
         fig = get_heatmap(df, "Steps", "Steps", ",.0f")
-        st.plotly_chart(fig, width="stretch", height=490)
+        st.plotly_chart(fig, width="stretch", height=400)
 
 
 main()

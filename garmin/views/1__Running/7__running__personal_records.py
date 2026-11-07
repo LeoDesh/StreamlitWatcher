@@ -3,6 +3,7 @@ from typing import Any
 import streamlit as st
 from pandas import DataFrame
 
+from garmin.streamlit_helpers.components import track_visit
 from garmin.streamlit_helpers.constants import ACTIVITY_ATTR_COLUMNS
 from garmin.streamlit_helpers.load import load_records_df
 from garmin.streamlit_helpers.model import create_metrics_container
@@ -35,6 +36,7 @@ def show_description() -> None:
     )
 
 
+@track_visit
 def main() -> None:
     breadcrumbs(__file__)
     title_col, _, info_col = st.columns([10, 1, 1])

@@ -35,15 +35,17 @@ def create_bar_chart(
     *,
     x_axis_config: dict[str, Any] = X_AXIS_BASE_CONFIG,
     show_x_title: bool = True,
-    y_title: str = "km run per",
+    title: str = "km run per",
+    title_include_x_col: bool = True,
     hovertemplate: str = "",
 ) -> Figure:
     fig = Figure()
+    title = f"{title} {x_col}" if title_include_x_col else title
     fig.add_bar(x=df[x_col], y=df[y_col], marker_color=THEME.primary_blue)
     fig.update_layout(
         xaxis=x_axis_config | {"title": prettify(x_col)} if show_x_title else {},
         yaxis_title="Amount",
-        title={"text": f"{y_title} {x_col}", "font": {"size": 20}},
+        title={"text": title, "font": {"size": 20}},
     )
     if hovertemplate:
         fig.update_traces(hovertemplate=hovertemplate)

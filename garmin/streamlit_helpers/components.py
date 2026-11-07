@@ -23,8 +23,8 @@ from garmin.streamlit_helpers.session_states import ChartEvents, reset_event_sta
 from garmin.utils.misc import compute_delta, filter_mapping, prettify
 from garmin.utils.pandas_helpers import (
     aggregate_df_named_column,
+    extend_dataframe_on_date_column,
     generate_daily_dates_df,
-    generate_dates_df,
 )
 from garmin.utils.path_utils import get_page_name
 from garmin.utils.time_utils import (
@@ -172,7 +172,7 @@ def render_year_bar_chart(
 ) -> None:
     hovertemplate = f"{template} in %{{x}} <extra></extra>"
     fig = create_bar_chart(
-        df, "year", category, y_title=f"{header} per", hovertemplate=hovertemplate
+        df, "year", category, title=f"{header} per", hovertemplate=hovertemplate
     )
     st.plotly_chart(fig, width="stretch")
 
@@ -181,20 +181,15 @@ def get_monthly_progression_figure(
     df: DataFrame, target_column: str, unit: str = ""
 ) -> Figure:
     unit = unit if unit else target_column
-    date_df = generate_dates_df(
-        df["monthly_date"].min(),
-        df["monthly_date"].max(),
-        freq="MS",
-        date_column="monthly_date",
-    )
-    df = date_df.merge(df, how="left", on="monthly_date").fillna(0)
+    df = extend_dataframe_on_date_column(df, "monthly_date")
     df[target_column] = df[target_column].cumsum()
     df["month"] = df["monthly_date"].apply(get_last_day_of_month)
     return create_bar_chart(
         df,
         "month",
         target_column,
-        y_title=f"Total {target_column} covered per",
+        title=f"Cumulated monthly {target_column} covered",
+        title_include_x_col=False,
         hovertemplate=f"%{{y:,.0f}} {unit} covered up to %{{x}} <extra></extra>",
         show_x_title=False,
     )
@@ -337,7 +332,7 @@ def render_run_dialog(selected_month: date, df: DataFrame, page_size: int = 3) -
         with chart_column:
             daily_df = generate_daily_dates_df(selected_month, date_column="date")
             chart_df = daily_df.merge(df, how="left").fillna(0)
-            fig = create_bar_chart(chart_df, "date", "distance", y_title="Distance per")
+            fig = create_bar_chart(chart_df, "date", "distance", title="Distance per")
             st.plotly_chart(fig)
 
 
