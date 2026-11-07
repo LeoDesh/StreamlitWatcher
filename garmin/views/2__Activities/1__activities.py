@@ -2,13 +2,13 @@ from typing import Any
 
 import streamlit as st
 from pandas import DataFrame
-from streamlit.typing import PlotlyState
 
 from garmin.charts.tools import create_histogram
 from garmin.streamlit_helpers.components import (
     get_pagination,
     render_activity_dialog,
     track_visit,
+    validate_streamlit_chart_selection,
 )
 from garmin.streamlit_helpers.constants import ACTIVITY_ATTR_COLUMNS
 from garmin.streamlit_helpers.load import load_activity_df
@@ -128,14 +128,47 @@ def render_activities_metrics(df: DataFrame) -> None:
     )
 
 
-def validate_streamlit_chart_selection(state: PlotlyState) -> tuple[Any, Any]:
-    if not (state and "selection" in state and "points" in state["selection"]):
-        return None
-    points = state.selection.points
-    if not points:
-        return (None, None)
-    clicked_point = points[0]
-    return (clicked_point.get("x"), clicked_point.get("y"))
+def render_activity_history(df: DataFrame) -> None:
+    st.header("Activity History")
+    filters = get_activity_filter(df)
+    activity_df = filter_dataframe(df, filters)
+    show_latest_activities(activity_df)
+
+
+def render_activity_histogram(df: DataFrame) -> None:
+    st.header("Activity Histogram")
+    year = get_current_month().year
+    df = filter_dataframe(df, {"year": year})
+    agg_df = aggregate_df_named_column(
+        df,
+        "activity_type",
+        "activity_type",
+        col_name="units",
+        agg_func="count",
+        sort_asc=False,
+    )
+    agg_df.columns = [prettify(col) for col in agg_df.columns]
+    fig = create_histogram(
+        agg_df,
+        f"Exercised Activities in {year}",
+        "%{y} %{x} units exercised<extra></extra>",
+    )
+    event = st.plotly_chart(
+        fig,
+        width="stretch",
+        on_select="rerun",
+        key=get_event_chart_name(ChartEvents.ACTIVITY_DIALOG),
+        height=450,
+    )
+    activity, _ = validate_streamlit_chart_selection(event)
+    if not activity:
+        st.caption("Click on a activity to view the individual units.")
+        return
+    previously_selected_activity = get_event_state(ChartEvents.ACTIVITY_DIALOG)
+    if activity != previously_selected_activity:
+        set_event_state(ChartEvents.ACTIVITY_DIALOG)
+        df = filter_dataframe(df, {"activity_type": activity})
+        render_activity_dialog(activity, df, 5)
 
 
 @track_visit
@@ -148,51 +181,16 @@ def main() -> None:
     with st.container(border=True):
         _, segmented_control_col = st.columns([5, 1])
         state = segmented_control_col.segmented_control(
-            label="",
+            label="Activities",
             options=["History", "Histogram"],
             selection_mode="single",
             default="History",
             label_visibility="hidden",
         )
         if state == "History":
-            st.header("Activity History")
-            filters = get_activity_filter(df)
-            activity_df = filter_dataframe(df, filters)
-            show_latest_activities(activity_df)
+            render_activity_history(df)
         else:
-            st.header("Activity Histogram")
-            year = get_current_month().year
-            activity_df = filter_dataframe(df, {"year": year})
-            agg_df = aggregate_df_named_column(
-                activity_df,
-                "activity_type",
-                "activity_type",
-                col_name="units",
-                agg_func="count",
-                sort_asc=False,
-            )
-            agg_df.columns = [prettify(col) for col in agg_df.columns]
-            fig = create_histogram(
-                agg_df,
-                f"Exercised Activities in {year}",
-                "%{y} %{x} units exercised<extra></extra>",
-            )
-            event = st.plotly_chart(
-                fig,
-                width="stretch",
-                on_select="rerun",
-                key=get_event_chart_name(ChartEvents.ACTIVITY_DIALOG),
-                height=450,
-            )
-            activity, _ = validate_streamlit_chart_selection(event)
-            if not activity:
-                st.caption("Click on a activity to view the individual units.")
-                return
-            previously_selected_activity = get_event_state(ChartEvents.ACTIVITY_DIALOG)
-            if activity != previously_selected_activity:
-                set_event_state(ChartEvents.ACTIVITY_DIALOG)
-                df = filter_dataframe(df, {"activity_type": activity})
-                render_activity_dialog(activity, df, 5)
+            render_activity_histogram(df)
 
 
 if __name__ == "__main__":

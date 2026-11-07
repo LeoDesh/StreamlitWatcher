@@ -196,7 +196,7 @@ def render_monthly_individual_chart(df: DataFrame, column: str):
 def render_monthly_progress(df: DataFrame, column: str, unit: str) -> None:
     _, segmention_col = st.columns([5, 1])
     state = segmention_col.segmented_control(
-        label="",
+        label="Distance",
         options=["Individual", "Cumulated"],
         default="Individual",
         label_visibility="hidden",

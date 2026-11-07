@@ -7,6 +7,7 @@
 - added segmented control for steps, distance and activities
 - steps & distance have a non cumulated chart
 - activities has a histogram grouped by activity types
+- CI Pipeline change
 
 ### 0.6.2
 
