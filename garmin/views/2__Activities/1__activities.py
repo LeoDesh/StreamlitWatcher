@@ -4,13 +4,13 @@ import streamlit as st
 from pandas import DataFrame
 
 from garmin.charts.tools import create_histogram
+from garmin.etl.model import filter_activity_mapping
 from garmin.streamlit_helpers.components import (
     get_pagination,
     render_activity_dialog,
     track_visit,
     validate_streamlit_chart_selection,
 )
-from garmin.streamlit_helpers.constants import ACTIVITY_ATTR_COLUMNS
 from garmin.streamlit_helpers.load import load_activity_df
 from garmin.streamlit_helpers.model import (
     Metric,
@@ -24,18 +24,13 @@ from garmin.streamlit_helpers.session_states import (
     get_event_state,
     set_event_state,
 )
-from garmin.utils.misc import filter_mapping, prettify
+from garmin.utils.misc import prettify
 from garmin.utils.pandas_helpers import (
     aggregate_df_named_column,
     filter_dataframe,
     get_unique_values_per_column,
 )
 from garmin.utils.time_utils import get_current_month
-
-
-def clean_up_dict(data: dict[str, Any]) -> dict[str, Any]:
-    pace = data["average_pace"]
-    data["speed"] = "--" if pace == "--" else data["speed"]
 
 
 def construct_activity_header(activity: dict[str, Any]) -> str:
@@ -56,12 +51,11 @@ def show_latest_activities(
         st.info("There are no activities for this selection.")
         return
     latest_activity_records = df.to_dict(orient="records")
-    for activity in get_pagination(
+    for activity_record in get_pagination(
         latest_activity_records, page_size, "activity_pagination"
     ):
-        clean_up_dict(activity)
-        activity_title = construct_activity_header(activity)
-        activity = filter_mapping(activity, ACTIVITY_ATTR_COLUMNS)
+        activity_title = construct_activity_header(activity_record)
+        activity = filter_activity_mapping(activity_record)
         create_metrics_container(activity_title, activity)
 
 

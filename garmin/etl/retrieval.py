@@ -39,6 +39,9 @@ ACTIVITY_MAPPING = {
     "walking": "Gehen",
     "running": "Laufen",
     "cycling": "Radfahren",
+    "resort_skiing": "Skifahren",
+    "badminton": "Badminton",
+    "tennis": "Tennis",
 }
 RECORD_TRANSLATION_CONFIG = {
     1: scale_minute,
@@ -56,7 +59,7 @@ RECORD_TRANSLATION_CONFIG = {
     15: scale_streak,
     16: scale_streak,
 }
-ACTIVITY_COUNT_THRESHOLD = 50
+ACTIVITY_COUNT_THRESHOLD = 250
 RECORD_CONFIG_FILE = DATA_PATH / "PersonalRecordsConfig.json"
 RECORD_DATA_FILE = DATA_PATH / "PersonalRecords.csv"
 
@@ -68,7 +71,10 @@ def translate_activity_line(activity_entry: dict[str, Any]) -> dict[str, Any]:
     activity_id = activity_entry["activityId"]
     name = activity_entry["activityName"]
     activity_time = activity_entry["startTimeLocal"]
-    activity_type = ACTIVITY_MAPPING[activity_entry["activityType"]["typeKey"]]
+    activity_type = ACTIVITY_MAPPING.get(
+        activity_entry["activityType"]["typeKey"],
+        activity_entry["activityType"]["typeKey"],
+    )
     avg_speed = activity_entry["averageSpeed"]
     averageHR = activity_entry.get("averageHR", 0)
     maxSpeed = activity_entry.get("maxSpeed", 0)
@@ -104,8 +110,9 @@ def refine_activities(activities: dict[str, Any]) -> DataFrame:
     return DataFrame(translated_activities)
 
 
-def update_garmin_activities(client: DataClient) -> None:
-    activities = client.get_activities(0, ACTIVITY_COUNT_THRESHOLD)
+def update_garmin_activities(client: DataClient, threshold: int | None = None) -> None:
+    threshold = ACTIVITY_COUNT_THRESHOLD if not threshold else threshold
+    activities = client.get_activities(0, threshold)
     extend_garmin_activities(activities)
 
 

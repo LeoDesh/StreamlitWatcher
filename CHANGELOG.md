@@ -1,5 +1,12 @@
 ### Changes
 
+### 0.6.4
+
+- added fix for new activity types
+- updating old activities
+- fixed test issues
+- individual metrics per activity
+
 ### 0.6.3
 
 - added page tracking to every page

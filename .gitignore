@@ -21,6 +21,7 @@ report.html
 garmin/logger/logs
 certbot
 certs
+activities.json
 
 GoodToKnow.MD
 garmin/etl/data/Activities.csv

@@ -12,6 +12,9 @@ MIN_DISTANCE = 2.5
 ACTIVITY_TYPE_MAPPING = {
     "Laufen": "Running",
     "Cardio": "Cardio",
+    "Skifahren": "Skiing",
+    "Badminton": "Badminton",
+    "Tennis": "Tennis",
     "Gehen": "Walking",
     "Laufbandtraining": "Treadmill",
     "Radfahren": "Cycling",

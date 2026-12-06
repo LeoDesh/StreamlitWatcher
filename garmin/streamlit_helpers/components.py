@@ -438,7 +438,9 @@ def render_runs_in_dialog(
         create_metrics_container(header="", data=record, gap="xxsmall")
 
 
-def get_pagination(records: list[Any], page_size: int, key: str) -> list:
+def get_pagination(
+    records: list[Any], page_size: int, key: str
+) -> list[dict[str, Any]]:
     num_pages = ceil(len(records) / page_size)
     current_page = st.pagination(num_pages=num_pages, key=key)
     return records[(current_page - 1) * page_size : current_page * page_size]

@@ -14,6 +14,7 @@ from garmin.etl.config import EXAMPLE_PATH
 from garmin.streamlit_helpers.nagivation import VIEW_FOLDER
 from garmin.utils.path_utils import get_folders
 
+PROJECT_FOLDER = VIEW_FOLDER.parent.parent.absolute()
 FOLDERS = [VIEW_FOLDER, *get_folders(VIEW_FOLDER)]
 page_files = [p for folder in FOLDERS for p in folder.glob("*.py")]
 
@@ -47,7 +48,7 @@ def test_streamlit_pages(page_file):
     steps_load = MagicMock(return_value=load_steps_df())
 
     with (
-        patch("sys.argv", ["../../app.py"]),
+        patch("sys.argv", []),
         patch.multiple(
             "garmin.streamlit_helpers.load",
             load_running_df=running_load,
@@ -61,7 +62,7 @@ def test_streamlit_pages(page_file):
             load_running_df=running_load,
         ),
     ):
-        at = AppTest.from_file("../../app.py")
+        at = AppTest.from_file(PROJECT_FOLDER / "app.py")
         at.session_state["is_automated_test"] = True
         at.run()
         at.switch_page(str(page_file))

@@ -1,9 +1,9 @@
 import streamlit as st
 from pandas import DataFrame
 
+from garmin.etl.model import filter_activity_mapping
 from garmin.streamlit_helpers.components import construct_year_statistics, track_visit
 from garmin.streamlit_helpers.config import Icons
-from garmin.streamlit_helpers.constants import ACTIVITY_ATTR_COLUMNS
 from garmin.streamlit_helpers.load import load_running_df
 from garmin.streamlit_helpers.model import (
     Metric,
@@ -11,7 +11,6 @@ from garmin.streamlit_helpers.model import (
     stream_metrics,
 )
 from garmin.streamlit_helpers.nagivation import breadcrumbs
-from garmin.utils.misc import filter_mapping
 from garmin.utils.pandas_helpers import aggregrate_df_by_dict, filter_dataframe
 from garmin.utils.time_utils import get_current_year
 
@@ -35,7 +34,7 @@ def construct_column_highlights(df: DataFrame, column: str, amount: int = 3) -> 
     activity_records = df.to_dict(orient="records")
     for activity in activity_records:
         date_str = f"{activity['date'].strftime('%d.%m.%Y')}"
-        activity = filter_mapping(activity, ACTIVITY_ATTR_COLUMNS)
+        activity = filter_activity_mapping(activity)
         create_metrics_container(date_str, activity)
 
 
