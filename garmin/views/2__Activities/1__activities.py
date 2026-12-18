@@ -7,6 +7,7 @@ from garmin.charts.tools import create_histogram
 from garmin.etl.model import filter_activity_mapping
 from garmin.streamlit_helpers.components import (
     get_pagination,
+    get_segmented_control_state,
     render_activity_dialog,
     track_visit,
     validate_streamlit_chart_selection,
@@ -173,13 +174,10 @@ def main() -> None:
     df = load_activity_df()
     render_activities_metrics(df)
     with st.container(border=True):
-        _, segmented_control_col = st.columns([5, 1])
-        state = segmented_control_col.segmented_control(
+        state = get_segmented_control_state(
             label="Activities",
             options=["History", "Histogram"],
-            selection_mode="single",
             default="History",
-            label_visibility="hidden",
         )
         if state == "History":
             render_activity_history(df)

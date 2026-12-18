@@ -444,3 +444,18 @@ def get_pagination(
     num_pages = ceil(len(records) / page_size)
     current_page = st.pagination(num_pages=num_pages, key=key)
     return records[(current_page - 1) * page_size : current_page * page_size]
+
+
+def get_segmented_control_state(label: str, options: list[str], default: str) -> str:
+    _, segmention_col = st.columns([2, 1])
+    with (
+        segmention_col,
+        st.container(border=False, horizontal=True, horizontal_alignment="right"),
+    ):
+        return st.segmented_control(
+            label=label,
+            options=options,
+            default=default,
+            selection_mode="single",
+            label_visibility="hidden",
+        )

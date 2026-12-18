@@ -33,14 +33,17 @@ class Metric:
     value: Any
     delta: Any | None = None
     help: str | None = None
+    border: bool = True
 
     def render_metric(self) -> None:
         return st.metric(**asdict(self))
 
     @classmethod
-    def create_from_dict(cls, data: dict[str, str]) -> list[Self]:
+    def create_from_mapping(
+        cls, data: dict[str, str], has_border: bool = True
+    ) -> list[Self]:
         return [
-            cls(label=prettify(key), value=prettify_metric(value))
+            cls(label=prettify(key), value=prettify_metric(value), border=has_border)
             for key, value in data.items()
         ]
 
@@ -61,9 +64,9 @@ def stream_metrics(
 
 
 def create_metrics_container(
-    header: str, data: dict[str, Any], gap: str = "small"
+    header: str, data: dict[str, Any], metric_border: bool = False, gap: str = "small"
 ) -> None:
     with st.container(border=True, horizontal_alignment="center"):
         st.header(header)
-        metrics = Metric.create_from_dict(data)
+        metrics = Metric.create_from_mapping(data, has_border=metric_border)
         stream_metrics(metrics, num_cols=len(metrics), gap=gap)

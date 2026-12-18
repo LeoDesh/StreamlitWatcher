@@ -42,6 +42,8 @@ ACTIVITY_MAPPING = {
     "resort_skiing": "Skifahren",
     "badminton": "Badminton",
     "tennis": "Tennis",
+    "tennis_v2": "Tennis",
+    "lap_swimming": "Schwimmen",
 }
 RECORD_TRANSLATION_CONFIG = {
     1: scale_minute,
@@ -58,6 +60,11 @@ RECORD_TRANSLATION_CONFIG = {
     14: scale_steps,
     15: scale_streak,
     16: scale_streak,
+    17: scale_metre,
+    18: scale_minute,
+    20: scale_minute,
+    22: scale_minute,
+    23: scale_minute,
 }
 ACTIVITY_COUNT_THRESHOLD = 250
 RECORD_CONFIG_FILE = DATA_PATH / "PersonalRecordsConfig.json"
@@ -138,8 +145,10 @@ def translate_raw_record_data(
 ) -> list[dict[str, Any]]:
     record_id = record["typeId"]
     record_type = mapping[str(record_id)]
-    value_converter = RECORD_TRANSLATION_CONFIG[record_id]
-    value, unit = value_converter(record["value"])
+    value_converter = RECORD_TRANSLATION_CONFIG.get(record_id)
+    value, unit = (
+        value_converter(record["value"]) if value_converter else (record["value"], "")
+    )
     return {
         "Record": prettify_by_sep(record_type, "."),
         "Date": convert_iso_format_to_date(record["actStartDateTimeInGMTFormatted"]),

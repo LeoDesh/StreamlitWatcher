@@ -6,6 +6,7 @@ from garmin.streamlit_helpers.components import (
     get_current_month_metric,
     get_heatmap,
     get_monthly_progression_figure,
+    get_segmented_control_state,
     render_steps_dialog,
     track_visit,
     validate_streamlit_chart_selection,
@@ -135,12 +136,8 @@ def render_monthly_individual_chart(df: DataFrame, column: str):
 
 
 def render_monthly_progress(df: DataFrame) -> None:
-    _, segmention_col = st.columns([5, 1])
-    state = segmention_col.segmented_control(
-        label="Steps",
-        options=["Individual", "Cumulated"],
-        default="Individual",
-        label_visibility="hidden",
+    state = get_segmented_control_state(
+        label="Steps", options=["Individual", "Cumulated"], default="Individual"
     )
     if state == "Cumulated":
         render_monthly_progression_chart(df, "steps")

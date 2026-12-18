@@ -1,5 +1,13 @@
 ### Changes
 
+### 0.6.5
+
+- fix activity 'nan' (tennis_v2, lap_swimming)
+- layout adjustment
+- reducing redis job frequency
+- segmented control spacing issue fixed
+- metric borders 
+
 ### 0.6.4
 
 - added fix for new activity types

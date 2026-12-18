@@ -19,6 +19,7 @@ ACTIVITY_TYPE_MAPPING = {
     "Laufbandtraining": "Treadmill",
     "Radfahren": "Cycling",
     "Indoor Cycling": "Indoor Cycling",
+    "Schwimmen": "Swimming",
     "Sontige": "Cardio",
 }
 

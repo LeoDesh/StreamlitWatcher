@@ -3,6 +3,7 @@ from pathlib import Path
 import streamlit as st
 from streamlit import page_link
 from streamlit.navigation.page import StreamlitPage
+from streamlit.web.bootstrap import load_config_options
 
 from garmin.streamlit_helpers.config import (
     PAGE_CONFIG,
@@ -80,10 +81,20 @@ def prettify_section_mapping(
     return {prettify_section(section): pages for section, pages in mapping.items()}
 
 
+def set_app_config() -> None:
+    flag_options = {
+        "theme.baseRadius": "1rem",
+        "theme.buttonRadius": "full",
+        "theme.showWidgetBorder": True,
+    }
+    load_config_options(flag_options)
+
+
 def get_navigation() -> StreamlitPage:
     """Returns the page navigation for the app"""
     page_mapping = get_page_mapping()
     streamlit_pages = prettify_section_mapping(page_mapping)
+    set_app_config()
     return st.navigation(streamlit_pages, position="top")
 
 
