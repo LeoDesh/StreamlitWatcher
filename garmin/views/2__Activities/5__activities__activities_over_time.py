@@ -4,7 +4,7 @@ import streamlit as st
 from pandas import DataFrame
 
 from garmin.charts.tools import create_gantt_chart, create_heat_map_monthly_axis
-from garmin.streamlit_helpers.components import track_visit
+from garmin.streamlit_helpers.components import time_window_provider, track_visit
 from garmin.streamlit_helpers.load import load_activity_df
 from garmin.streamlit_helpers.model import (
     GridConfig,
@@ -17,16 +17,12 @@ from garmin.utils.pandas_helpers import (
     aggregate_df_named_column,
     extend_dataframe_on_date_column,
     filter_dataframe,
+    filter_dataframe_by_range,
     get_gantt_df,
     get_pivot_dataframe,
     get_unique_values_per_column,
 )
 from garmin.utils.time_utils import get_current_year
-
-
-def clean_up_dict(data: dict[str, Any]) -> dict[str, Any]:
-    pace = data["average_pace"]
-    data["speed"] = "--" if pace == "--" else data["speed"]
 
 
 def construct_activity_header(activity: dict[str, Any]) -> str:
@@ -111,7 +107,7 @@ def show_heat_map(df: DataFrame, category: str | list[str], unit_choice: bool) -
 
 
 def heatmap_filter(df: DataFrame) -> tuple[list[str], bool]:
-    metric_col, selection_col, _ = st.columns([1, 1, 2], gap="large")
+    selection_col, metric_col, _ = st.columns([1, 1, 2], gap="large")
     activity_options = get_activities(df)
     selection = selection_col.multiselect(
         "Category",
@@ -132,7 +128,9 @@ def render_activities_metrics(df: DataFrame) -> None:
         get_different_activities_metric,
         get_average_activities_per_month_metric,
     ]
-    stream_metrics([func(df, current_year) for func in metric_func])
+    stream_metrics(
+        [func(df, current_year) for func in metric_func], num_cols=len(metric_func)
+    )
 
 
 def get_time_spent_metric(df: DataFrame, current_year: int) -> Metric:
@@ -170,8 +168,8 @@ def main() -> None:
     render_activities_metrics(df)
     grid = create_grid([GridConfig(columns=1), GridConfig(columns=1)])
     with grid[0][0]:
-        gantt_filters = get_gantt_filters(df)
-        gantt_df = filter_dataframe(df, gantt_filters)
+        date_range = time_window_provider(default="YTD")
+        gantt_df = filter_dataframe_by_range(df, "date", date_range)
         show_activities_timeline(gantt_df)
     with grid[1][0]:
         category, unit_choice = heatmap_filter(df)

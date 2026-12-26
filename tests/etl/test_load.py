@@ -60,7 +60,7 @@ def test_import_file_fail(get_missing_value_garmin_csv_file):
         ("Laufen", "FB Training 28.05.2024", "Laufen"),
         ("Cardio", "Heute Tenis", "Cardio"),
         ("Cardio", "Tennis", "Tennis"),
-        ("Cardio", "Padel Tennis", "Padel Tennis"),
+        ("Cardio", "Padel Tennis", "Padel"),
         ("Cardio", "Badminton", "Badminton"),
     ],
 )

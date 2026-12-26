@@ -25,7 +25,7 @@ ACTIVITY_TYPE_MAPPING = {
 
 ACTIVITY_TRANSLATION_MAPPING = {
     "FB": "Football",
-    "Padel": "Padel Tennis",
+    "Padel": "Padel",
     "Schwimmen": "Swimming",
     "Tennis": "Tennis",
     "Indoor Cycling": "Indoor Cycling",

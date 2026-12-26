@@ -14,7 +14,7 @@ from garmin.charts.tools import (
 )
 from garmin.streamlit_helpers.components import (
     render_pace_range_dialog,
-    time_options_provider,
+    time_window_provider,
     track_visit,
     validate_streamlit_chart_selection,
 )
@@ -38,6 +38,7 @@ from garmin.utils.pandas_helpers import (
     categorize_df_column,
     create_df_pivot_hpm_pace,
     filter_dataframe,
+    filter_dataframe_by_range_mapping,
     get_pace_bins_labels_for_dataframe,
 )
 from garmin.utils.time_utils import get_current_year, get_month_previous_year
@@ -113,7 +114,7 @@ def render_filter_parameters(
     df: DataFrame,
 ) -> FilterParameters:
     with st.expander("Filters"):
-        date_range = time_options_provider()
+        date_range = time_window_provider()
         pace_col, distance_col = st.columns(2)
         with pace_col:
             pace_range = setup_pace_range_selection()
@@ -126,18 +127,12 @@ def filter_dataframe_by_parameters(
     df: DataFrame, filters: FilterParameters
 ) -> DataFrame:
     date_range, pace_range, distance_range = filters
-    start_date, end_date = date_range
-    min_pace, max_pace = pace_range
-    min_distance, max_distance = distance_range
-    df = df[
-        (df["date"] >= start_date)
-        & (df["date"] <= end_date)
-        & (df["pace_float"] <= max_pace)
-        & (df["pace_float"] >= min_pace)
-        & (df["distance"] <= max_distance)
-        & (df["distance"] >= min_distance)
-    ]
-    return df
+    range_mapping = {
+        "date": date_range,
+        "pace_float": pace_range,
+        "distance": distance_range,
+    }
+    return filter_dataframe_by_range_mapping(df, range_mapping)
 
 
 def get_current_year_median_pace(df: DataFrame) -> Metric:
@@ -175,7 +170,8 @@ def render_pace_metrics(df: DataFrame) -> None:
             current_year_median_pace_metric,
             current_year_highest_pace,
             most_recent_pace_metric,
-        ]
+        ],
+        num_cols=3,
     )
 
 
@@ -186,7 +182,7 @@ def has_df_too_few_rows(df: DataFrame) -> bool:
 def render_pace_hpm_chart(df: DataFrame) -> None:
     month_previous_year = get_month_previous_year()
     latest_runs_df = df.copy()[df["monthly_date"] >= month_previous_year]
-    fig = create_hpm_pace_chart(latest_runs_df, title="Pace and HPM Latest 12 Months")
+    fig = create_hpm_pace_chart(latest_runs_df, title="Pace and HPM Recent 12 Months")
     st.plotly_chart(fig)
 
 

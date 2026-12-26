@@ -129,7 +129,7 @@ def render_distance_metrics(df: DataFrame) -> None:
         render_latest_run_metric,
     ]
     metrics = [func(df) for func in metric_funcs if func(df)]
-    stream_metrics(metrics)
+    stream_metrics(metrics, num_cols=len(metrics))
 
 
 def get_date_distance_of_last_run(df: DataFrame) -> tuple[date, float]:
@@ -138,16 +138,22 @@ def get_date_distance_of_last_run(df: DataFrame) -> tuple[date, float]:
     return (run_date, distance)
 
 
-def render_run_metric(run_date: date, distance: float) -> Metric:
+def render_run_metric(
+    run_date: date, distance: float, median_distance: float
+) -> Metric:
+    delta = compute_delta(median_distance, distance)
     return Metric(
         label=f"Distance Covered On Last Run ({run_date.strftime('%d.%m.%Y')})",
         value=f"{distance} km",
+        delta=f"{delta:.2f} %",
+        help=f"Comparing with median distance ({median_distance:.2f} km)",
     )
 
 
 def render_latest_run_metric(df: DataFrame) -> Metric:
-    run_time, distance = get_date_distance_of_last_run(df)
-    return render_run_metric(run_time, distance)
+    run_date, distance = get_date_distance_of_last_run(df)
+    median_distance = df["distance"].median()
+    return render_run_metric(run_date, distance, median_distance)
 
 
 def render_monthly_progression_chart(df: DataFrame, column: str, unit: str) -> None:

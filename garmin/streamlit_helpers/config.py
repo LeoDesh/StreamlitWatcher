@@ -19,6 +19,7 @@ class Icons(StrEnum):
     VIEW = ":material/grid_view:"
     EXPLORE = ":material/explore:"
     ARROW_RIGHT = ":material/chevron_right:"
+    INFO = ":material/info:"
 
 
 PAGE_CONFIG = {

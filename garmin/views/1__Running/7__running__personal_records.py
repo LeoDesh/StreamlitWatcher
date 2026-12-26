@@ -1,13 +1,18 @@
 from typing import Any
 
-import streamlit as st
 from pandas import DataFrame
 
 from garmin.etl.model import filter_activity_mapping
-from garmin.streamlit_helpers.components import track_visit
+from garmin.streamlit_helpers.components import render_page_header, track_visit
 from garmin.streamlit_helpers.load import load_records_df
 from garmin.streamlit_helpers.model import create_metrics_container
 from garmin.streamlit_helpers.nagivation import breadcrumbs
+
+INFO_DESCRIPTION = """  
+        In the following page personal running records on different *timeframes* and the corresponding activity will be shown.  
+        In each container the date, the record type and the achieved time can be seen.  
+        Further in the brackets the pace for the corresponding distance is computed in min/km.
+        """
 
 
 def construct_activity_header(activity: dict[str, Any]) -> str:
@@ -24,25 +29,10 @@ def show_records(df: DataFrame) -> None:
         create_metrics_container(activity_title, activity)
 
 
-@st.dialog("Description")
-def show_description() -> None:
-    st.markdown(
-        """  
-        In the following individuel personal running records on different *timeframes* and the corresponding activity will be shown.  
-        In each container the date, the record type and the achieved time can be seen.  
-        Further in the brackets the pace for the corresponding distance is computed in min/km.
-        """
-    )
-
-
 @track_visit
 def main() -> None:
     breadcrumbs(__file__)
-    title_col, _, info_col = st.columns([10, 1, 1])
-    title_col.header("Personal Records")
-    btn = info_col.button(label="Info", icon=":material/info:", type="secondary")
-    if btn:
-        show_description()
+    render_page_header("Personal Records", INFO_DESCRIPTION)
     df = load_records_df()
     show_records(df)
 

@@ -112,6 +112,22 @@ def filter_dataframe(df: DataFrame, filter_kwargs: dict[str, Any]) -> DataFrame:
     return df[mask]
 
 
+def filter_dataframe_by_range(
+    df: DataFrame, column: str, value_range: tuple[Any, Any]
+) -> DataFrame:
+    start_value, end_value = value_range
+    filter_mask = (df[column] >= start_value) & (df[column] <= end_value)
+    return df[filter_mask]
+
+
+def filter_dataframe_by_range_mapping(
+    df: DataFrame, range_mapping: dict[str, tuple[Any, Any]]
+) -> DataFrame:
+    for column, value_range in range_mapping.items():
+        df = filter_dataframe_by_range(df, column, value_range)
+    return df
+
+
 def get_gantt_df(df: DataFrame, date_column: str) -> DataFrame:
     df[date_column] = to_datetime(df[date_column])
     df["date_end"] = df[date_column] + Timedelta(days=1)

@@ -1,5 +1,14 @@
 ### Changes
 
+### 0.6.6
+
+- upgrade to streamlit 1.69
+- activity fix and general handling of unknown activities
+- dialog view adaption
+- metrics within dialog dependant on activity
+- added time pills to more dashboards
+- fixed issue with floating values for heart rate per minute
+
 ### 0.6.5
 
 - fix activity 'nan' (tennis_v2, lap_swimming)

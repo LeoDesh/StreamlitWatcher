@@ -1,20 +1,20 @@
 from typing import Any
 
-import streamlit as st
 from pandas import DataFrame
 
-from garmin.streamlit_helpers.components import track_visit
+from garmin.streamlit_helpers.components import render_page_header, track_visit
 from garmin.streamlit_helpers.load import load_steps_df
-from garmin.streamlit_helpers.model import create_metrics_container, stream_metrics
+from garmin.streamlit_helpers.model import create_metrics_container
 from garmin.streamlit_helpers.nagivation import breadcrumbs
 from garmin.utils.misc import compute_delta
 from garmin.utils.pandas_helpers import aggregate_df_named_column
 
-
-def render_metrics(df: DataFrame) -> None:
-    metric_funcs = []
-    metrics = [func(df) for func in metric_funcs]
-    stream_metrics(metrics, num_cols=3)
+INFO_DESCRIPTION = """  
+        In the following individuel personal steps records on different *timeframes* will be shown.  
+        **Record** is the highest amount of steps achieved in the corresponding timeframe.  
+        **Median** shows the median steps amount.  
+        The difference shows the relative difference between *record* and *median*.
+        """
 
 
 def get_highlight_entry(df: DataFrame, groupby_col: list[str]) -> tuple[dict, Any]:
@@ -59,26 +59,10 @@ def get_week_highlight(df: DataFrame) -> None:
     create_metrics_container("Week Record", data)
 
 
-@st.dialog("Description")
-def show_description() -> None:
-    st.markdown(
-        """  
-        In the following individuel personal steps records on different *timeframes* will be shown.  
-        **Record** is the highest amount of steps achieved in the corresponding timeframe.  
-        **Median** shows the median steps amount.  
-        The difference shows the relative difference between *record* and *median*.
-        """
-    )
-
-
 @track_visit
 def main() -> None:
     breadcrumbs(__file__)
-    header_col, _, btn_col = st.columns([10, 1, 1])
-    header_col.header("Personal Records")
-    btn = btn_col.button(label="Info", icon=":material/info:", type="secondary")
-    if btn:
-        show_description()
+    render_page_header("Personal Records", INFO_DESCRIPTION)
     df = load_steps_df()
     get_day_highlight(df)
     get_week_highlight(df)

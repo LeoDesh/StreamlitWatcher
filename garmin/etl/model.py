@@ -5,7 +5,7 @@ from garmin.utils.misc import filter_mapping
 DEFAULT_ATTR_COLUMNS = ["average_heart_rate", "calories", "time"]
 ACTIVITY_ATTR_COLUMN_MAPPING = {
     ("Running", "Treadmill"): ["distance", "average_pace"],
-    ("Cardio", "Tennis", "Badminton", "Padel Tennis"): ["steps", "max_heart_rate"],
+    ("Cardio", "Tennis", "Badminton", "Padel"): ["steps", "max_heart_rate"],
     ("Skiing", "Swimming", "Football"): ["distance", "max_heart_rate"],
     ("Cycling", "Indoor Cycling"): ["distance", "speed"],
 }

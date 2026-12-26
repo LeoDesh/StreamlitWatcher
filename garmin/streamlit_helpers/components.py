@@ -1,6 +1,6 @@
 import inspect
 from collections.abc import Callable
-from datetime import date, timedelta
+from datetime import date
 from functools import wraps
 from math import ceil
 from pathlib import Path
@@ -17,7 +17,10 @@ from garmin.charts.tools import (
     create_steps_bar_chart,
 )
 from garmin.etl import MIN_YEAR
+from garmin.etl.model import get_activity_metrics
 from garmin.logger.constants import APP_LOGGER
+from garmin.streamlit_helpers.config import Icons
+from garmin.streamlit_helpers.constants import LARGE_DIALOG_WIDTH
 from garmin.streamlit_helpers.model import Metric, create_metrics_container
 from garmin.streamlit_helpers.session_states import ChartEvents, reset_event_state
 from garmin.utils.misc import compute_delta, filter_mapping, prettify
@@ -30,9 +33,11 @@ from garmin.utils.path_utils import get_page_name
 from garmin.utils.time_utils import (
     get_current_date,
     get_current_month,
+    get_first_day_of_month,
     get_first_of_given_year,
     get_last_day_of_month,
     get_month_previous_year,
+    get_previous_month,
 )
 
 
@@ -88,27 +93,23 @@ def track_visit(func: Callable[[], None]):
     return wrapper
 
 
-def time_options_provider() -> tuple[date, date]:
+def time_window_provider(default: str = "Complete Timespan") -> tuple[date, date]:
     pill_col, user_selection_col = st.columns([2, 1])
     current_date = get_current_date()
     current_year = current_date.year
-    latest_date = current_date + timedelta(days=1)
+    last_month = get_previous_month()
     config = {
-        "Complete Timespan": (get_first_of_given_year(MIN_YEAR), latest_date),
-        "YTD": (get_first_of_given_year(current_year), latest_date),
+        "Current Month": (get_first_day_of_month(current_date), current_date),
+        "Last Month": (last_month, get_last_day_of_month(last_month)),
+        "YTD": (get_first_of_given_year(current_year), current_date),
         "Last Year To Date": (
             get_first_of_given_year(current_year - 1),
-            latest_date,
+            current_date,
         ),
-        "Last 3 Years To Date": (
-            get_first_of_given_year(current_year - 3),
-            latest_date,
-        ),
+        "Complete Timespan": (get_first_of_given_year(MIN_YEAR), current_date),
     }
-    options = [*config.keys(), "Custom Data"]
-    selection = pill_col.pills(
-        "Select Time Option", options, default="Complete Timespan"
-    )
+    options = [*config.keys(), "Custom"]
+    selection = pill_col.pills("Select Time Window", options, default=default)
     if selection in config:
         return config[selection]
     else:
@@ -269,7 +270,7 @@ def enrich_steps_df(df: DataFrame) -> DataFrame:
 
 @st.dialog(
     title="Monthly Steps Breakdown",
-    width="large",
+    width=LARGE_DIALOG_WIDTH,
     on_dismiss=lambda: reset_event_state(event=ChartEvents.STEPS_DIALOG),
 )
 def render_steps_dialog(
@@ -283,7 +284,7 @@ def render_steps_dialog(
         top_days_column, chart_column = st.columns([1, 1])
         with top_days_column:
             attributes = ["day", "Steps", "Goal", "Distance"]
-            render_runs_in_dialog(
+            render_metrics_in_dialog(
                 df,
                 page_size,
                 "monthly_steps_pagination",
@@ -304,7 +305,7 @@ def render_steps_dialog(
 
 @st.dialog(
     title="Monthly Runs Breakdown",
-    width="large",
+    width=LARGE_DIALOG_WIDTH,
     on_dismiss=lambda: reset_event_state(event=ChartEvents.DISTANCE_DIALOG),
 )
 def render_run_dialog(selected_month: date, df: DataFrame, page_size: int = 3) -> None:
@@ -321,7 +322,7 @@ def render_run_dialog(selected_month: date, df: DataFrame, page_size: int = 3) -
                 "average_pace": "speed",
                 "time": "time_in_minutes",
             }
-            render_runs_in_dialog(
+            render_metrics_in_dialog(
                 df,
                 page_size,
                 "monthly_run_pagination",
@@ -338,7 +339,7 @@ def render_run_dialog(selected_month: date, df: DataFrame, page_size: int = 3) -
 
 @st.dialog(
     title="Runs within selected range",
-    width="large",
+    width=LARGE_DIALOG_WIDTH,
     on_dismiss=lambda: reset_event_state(event=ChartEvents.PACE_RANGE_DIALOG),
 )
 def render_pace_range_dialog(header: str, df: DataFrame, page_size: int = 10) -> None:
@@ -347,7 +348,7 @@ def render_pace_range_dialog(header: str, df: DataFrame, page_size: int = 10) ->
 
 @st.dialog(
     title="Runs within selected range",
-    width="large",
+    width=LARGE_DIALOG_WIDTH,
     on_dismiss=lambda: reset_event_state(event=ChartEvents.DISTANCE_RANGE_DIALOG),
 )
 def render_distance_range_dialog(
@@ -363,21 +364,15 @@ def render_default_runs(
     if df.empty:
         st.info("In the selected timeframe there is no data available.")
     else:
-        attribute_list = [
-            "date",
-            "distance",
-            "average_pace",
-            "speed",
-            "time",
-            "average_heart_rate",
-        ]
-        sort_list = ["date", "distance", "speed"]
-        render_runs_in_dialog(df, page_size, pagination_name, attribute_list, sort_list)
+        attribute_list = ["date", *get_activity_metrics("Running")]
+        render_metrics_in_dialog(
+            df, page_size, pagination_name, attribute_list, attribute_list
+        )
 
 
 @st.dialog(
     title="Activity Drilldown",
-    width="large",
+    width=LARGE_DIALOG_WIDTH,
     on_dismiss=lambda: reset_event_state(event=ChartEvents.ACTIVITY_DIALOG),
 )
 def render_activity_dialog(activity: str, df: DataFrame, page_size: int = 5) -> None:
@@ -386,23 +381,13 @@ def render_activity_dialog(activity: str, df: DataFrame, page_size: int = 5) -> 
     if df.empty:
         st.info("In the selected timeframe there is no data available.")
     else:
-        detail_activities = ["Cycling", "Running", "Walking", "Indoor Cycling"]
-        base_list = ["date", "time", "average_heart_rate"]
-        additional_list = (
-            ["distance", "speed"]
-            if activity in detail_activities
-            else ["max_heart_rate"]
-        )
-        attribute_list = [*base_list, *additional_list]
-        sort_list = (
-            ["date", "distance", "speed"] if activity in detail_activities else ["date"]
-        )
-        render_runs_in_dialog(
-            df, page_size, "activity_pagination", attribute_list, sort_list
+        attribute_list = ["date", *get_activity_metrics(activity)]
+        render_metrics_in_dialog(
+            df, page_size, "activity_pagination", attribute_list, attribute_list
         )
 
 
-def render_runs_in_dialog(
+def render_metrics_in_dialog(
     df: DataFrame,
     page_size: int,
     pagination_key: str,
@@ -459,3 +444,20 @@ def get_segmented_control_state(label: str, options: list[str], default: str) ->
             selection_mode="single",
             label_visibility="hidden",
         )
+
+
+@st.dialog("Description")
+def render_info_dialog(info: str) -> None:
+    st.markdown(info)
+
+
+def render_page_header(header: str, info: str) -> None:
+    header_col, info_col = st.columns([3, 1])
+    header_col.header(header)
+    with (
+        info_col,
+        st.container(border=False, horizontal=True, horizontal_alignment="right"),
+    ):
+        btn = st.button(label="Info", icon=Icons.INFO, type="secondary")
+        if btn:
+            render_info_dialog(info)

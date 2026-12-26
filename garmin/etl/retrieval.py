@@ -44,6 +44,7 @@ ACTIVITY_MAPPING = {
     "tennis": "Tennis",
     "tennis_v2": "Tennis",
     "lap_swimming": "Schwimmen",
+    "paddelball": "Padel",
 }
 RECORD_TRANSLATION_CONFIG = {
     1: scale_minute,

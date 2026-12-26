@@ -137,7 +137,7 @@ def transform_date_columns(df: DataFrame) -> DataFrame:
 
 
 def transform_activity_columns(df: DataFrame) -> DataFrame:
-    df["activity_type"] = df["activity_type"].map(ACTIVITY_TYPE_MAPPING)
+    df["activity_type"] = df["activity_type"].replace(ACTIVITY_TYPE_MAPPING)
     df["activity_type"] = df.apply(
         lambda row: transform_activity(row["activity_type"], row["title"]), axis=1
     )
@@ -170,10 +170,17 @@ def transform_distance_pace_columns(df: DataFrame) -> DataFrame:
     return df
 
 
+def transform_hpm_columns(df: DataFrame) -> DataFrame:
+    df["average_heart_rate"] = df["average_heart_rate"].astype(int)
+    df["max_heart_rate"] = df["max_heart_rate"].astype(int)
+    return df
+
+
 def transform_dataframe(df: DataFrame) -> DataFrame:
     df = transform_date_columns(df)
     df = transform_activity_columns(df)
     df = transform_distance_pace_columns(df)
+    df = transform_hpm_columns(df)
     return df[df["year"] >= MIN_YEAR]
 
 

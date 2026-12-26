@@ -1,6 +1,6 @@
 [project]
 name = "ActivityDiary"
-version = "0.6.5"
+version = "0.6.6"
 description = "Monitoring activities and showing highlights"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -12,7 +12,7 @@ dependencies = [
     "pytest>=9.0.2",
     "python-dotenv>=1.2.2",
     "ruff>=0.16.1",
-    "streamlit>=1.63.0",
+    "streamlit>=1.67.0",
     "garth==0.5.21",
     "rq>=2.5,<3",
     "redis==5.0.1",

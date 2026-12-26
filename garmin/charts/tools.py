@@ -133,7 +133,9 @@ def create_hpm_pace_chart(df: DataFrame, title: str) -> Figure:
         "average_pace",
         "average_heart_rate",
     )
-    tickvals, ticktext = get_pace_tick_values_and_text(df[speed_col].tolist())
+    speed_vals, speed_text = get_pace_tick_values_and_text(df[speed_col].tolist())
+    hpm_vals = create_bins_by_series(df[hpm_col].tolist(), number_of_bins=7, enhancer=0)
+    hpm_text = [f"{int(val)}" for val in hpm_vals]
     fig = Figure()
     fig.add_trace(
         Scatter(
@@ -157,7 +159,7 @@ def create_hpm_pace_chart(df: DataFrame, title: str) -> Figure:
             name=prettify(hpm_col),
             connectgaps=False,
             line={"width": 2.5, "color": THEME.primary_red},
-            hovertemplate="HPM: %{y}",
+            hovertemplate="HPM: %{y:.0f}",
             yaxis="y2",
         )
     )
@@ -168,11 +170,13 @@ def create_hpm_pace_chart(df: DataFrame, title: str) -> Figure:
         yaxis1={
             "title": "Pace min/km",
             "tickmode": "array",
-            "tickvals": tickvals,
-            "ticktext": ticktext,
+            "tickvals": speed_vals,
+            "ticktext": speed_text,
         },
         yaxis2={
             "title": "Heartbeats per Minute",
+            "tickvals": hpm_vals,
+            "ticktext": hpm_text,
             "overlaying": "y",
             "showgrid": False,
             "side": "right",

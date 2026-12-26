@@ -9,6 +9,7 @@ from garmin.streamlit_helpers.components import (
     get_pagination,
     get_segmented_control_state,
     render_activity_dialog,
+    time_window_provider,
     track_visit,
     validate_streamlit_chart_selection,
 )
@@ -29,6 +30,7 @@ from garmin.utils.misc import prettify
 from garmin.utils.pandas_helpers import (
     aggregate_df_named_column,
     filter_dataframe,
+    filter_dataframe_by_range,
     get_unique_values_per_column,
 )
 from garmin.utils.time_utils import get_current_month
@@ -62,20 +64,14 @@ def show_latest_activities(
 
 def get_activity_filter(df: DataFrame) -> dict[str, list[str] | None]:
     activity_options = get_activities(df)
-    activity_col, year_col, _ = st.columns([1, 1, 2])
+    activity_col, _ = st.columns([1, 3])
     activity_list = activity_col.multiselect(
         "Activity Type",
         options=activity_options,
         placeholder="Choose an activity",
         default=None,
     )
-    activity_year = year_col.multiselect(
-        "Activity Year",
-        options=df["year"].unique().tolist(),
-        placeholder="Choose a year",
-        default=None,
-    )
-    initial_filters = {"activity_type": activity_list, "year": activity_year}
+    initial_filters = {"activity_type": activity_list}
     return {
         filter_col: values for filter_col, values in initial_filters.items() if values
     }
@@ -173,6 +169,9 @@ def main() -> None:
     set_event_state(ChartEvents.ACTIVITY_DIALOG)
     df = load_activity_df()
     render_activities_metrics(df)
+    with st.expander(label="Time Window Selection", expanded=False):
+        date_range = time_window_provider(default="YTD")
+        df = filter_dataframe_by_range(df, "date", date_range)
     with st.container(border=True):
         state = get_segmented_control_state(
             label="Activities",
