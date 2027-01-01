@@ -170,7 +170,7 @@ def main() -> None:
     df = load_activity_df()
     render_activities_metrics(df)
     with st.expander(label="Time Window Selection", expanded=False):
-        date_range = time_window_provider(default="YTD")
+        date_range = time_window_provider(default="Last Year To Date")
         df = filter_dataframe_by_range(df, "date", date_range)
     with st.container(border=True):
         state = get_segmented_control_state(

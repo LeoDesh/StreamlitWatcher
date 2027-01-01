@@ -28,12 +28,16 @@ def get_year_overview_table(df: DataFrame) -> DataFrame:
 def render_metrics(df: DataFrame) -> None:
     current_year = get_current_year()
     df = filter_dataframe(df, {"year": current_year})
-    step_record = df.to_dict(orient="records")[0]
     description_mapping = {
         "Steps": ("Total Steps", "Steps", ",.0f"),
         "Distance": ("Distance Covered by Steps", "km", ".1f"),
         "Goal Conversion": ("Step Goal Conversion Rate", "%", ".2f"),
     }
+    step_record = (
+        df.to_dict(orient="records")[0]
+        if not df.empty
+        else dict.fromkeys(description_mapping, 0)
+    )
     metrics = [
         Metric(
             label=f"{description} in {current_year}",

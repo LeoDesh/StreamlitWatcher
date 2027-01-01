@@ -168,7 +168,7 @@ def main() -> None:
     render_activities_metrics(df)
     grid = create_grid([GridConfig(columns=1), GridConfig(columns=1)])
     with grid[0][0]:
-        date_range = time_window_provider(default="YTD")
+        date_range = time_window_provider(default="Last Year To Date")
         gantt_df = filter_dataframe_by_range(df, "date", date_range)
         show_activities_timeline(gantt_df)
     with grid[1][0]:

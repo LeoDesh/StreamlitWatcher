@@ -13,7 +13,7 @@ services:
     expose:
       - "8501"
     environment:
-      - STREAMLIT_SERVER_WATCH_VARIABLE_FILES=${STREAMLIT_SERVER_WATCH_VARIABLE_FILES}
+      - STREAMLIT_SERVER_FILE_WATCHER_TYPE
     volumes:
       - ./${GARMIN_TOKEN_DIR}:/app/${GARMIN_TOKEN_DIR}
       - ./app.py:/app/app.py

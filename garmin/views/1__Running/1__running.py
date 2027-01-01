@@ -42,12 +42,16 @@ def render_metrics(df: DataFrame) -> None:
     current_year = get_current_year()
     st.header("Overview")
     df = filter_dataframe(df, {"year": current_year})
-    running_record = df.to_dict(orient="records")[0]
     description_mapping = {
         "Units": ("Total Runs", "Units"),
         "Distance": ("Distance Covered by Runs", "km"),
         "Time": ("Time Spent Running", "hours"),
     }
+    running_record = (
+        df.to_dict(orient="records")[0]
+        if not df.empty
+        else dict.fromkeys(description_mapping, 0)
+    )
     metrics = [
         Metric(
             label=f"{description} in {current_year}",

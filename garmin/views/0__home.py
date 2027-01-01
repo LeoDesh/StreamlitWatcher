@@ -27,11 +27,21 @@ def render_metrics(dfs: list[DataFrame]) -> None:
     stream_metrics(metrics, num_cols=len(metrics))
 
 
-def get_running_metric(df: DataFrame) -> Metric:
-    agg_df = aggregrate_df_by_dict(
-        df, "year", {"units": ("year", "count"), "distance": ("distance", "sum")}
+def get_aggregate_record(
+    df: DataFrame, aggregation_mapping: dict[str, tuple[str, str]]
+) -> dict[str, int | float]:
+    agg_df = aggregrate_df_by_dict(df, "year", aggregation_mapping)
+    return (
+        agg_df.to_dict(orient="records")[0]
+        if not agg_df.empty
+        else dict.fromkeys(aggregation_mapping, 0) | {"year": get_current_year()}
     )
-    running_record = agg_df.to_dict(orient="records")[0]
+
+
+def get_running_metric(df: DataFrame) -> Metric:
+    running_record = get_aggregate_record(
+        df, {"units": ("year", "count"), "distance": ("distance", "sum")}
+    )
     return Metric(
         label=f"Runs in {running_record['year']}",
         value=f"{running_record['distance']} km in {running_record['units']} Units",
@@ -39,12 +49,7 @@ def get_running_metric(df: DataFrame) -> Metric:
 
 
 def get_activity_metric(df: DataFrame) -> Metric:
-    agg_df = aggregrate_df_by_dict(
-        df,
-        "year",
-        {"units": ("year", "count"), "activities": ("activity_type", "nunique")},
-    )
-    activity_record = agg_df.to_dict(orient="records")[0]
+    activity_record = get_aggregate_record(df, {"units": ("year", "count")})
     return Metric(
         label=f"Activities in {activity_record['year']}",
         value=f"Total of  {activity_record['units']} activities",
@@ -52,12 +57,9 @@ def get_activity_metric(df: DataFrame) -> Metric:
 
 
 def get_step_metric(df: DataFrame) -> Metric:
-    agg_df = aggregrate_df_by_dict(
-        df,
-        "year",
-        {"steps": ("Steps", "sum"), "distance": ("Distance", "sum")},
+    steps_record = get_aggregate_record(
+        df, {"steps": ("Steps", "sum"), "distance": ("Distance", "sum")}
     )
-    steps_record = agg_df.to_dict(orient="records")[0]
     return Metric(
         label=f"Steps in {steps_record['year']}",
         value=f"{steps_record['steps']:,.0f} steps taken",

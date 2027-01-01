@@ -1,5 +1,11 @@
 ### Changes
 
+### 0.6.7
+- fixing error with empty dataframes (new year)
+- stop displaying full error msg
+- comparison displays latest year, only when there are sufficient runs
+- fixing showing "rerun" in prod
+
 ### 0.6.6
 
 - upgrade to streamlit 1.69
