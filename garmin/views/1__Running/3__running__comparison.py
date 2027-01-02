@@ -11,26 +11,34 @@ from garmin.utils.pace_calculations import (
     transform_seconds_to_hour_minutes_seconds_format,
     transform_speed_to_pace_prettified,
 )
-from garmin.utils.pandas_helpers import filter_dataframe
-from garmin.utils.time_utils import get_current_year
+from garmin.utils.pandas_helpers import aggregrate_df_by_dict, filter_dataframe
+
+MINIMUM_RUNS = 5
+
+
+def filter_df_by_running_requirement(df: DataFrame) -> DataFrame:
+    agg_df = aggregrate_df_by_dict(df, "year", {"total": ("distance", "count")})
+    years = agg_df[agg_df["total"] >= MINIMUM_RUNS]["year"].tolist()
+    return filter_dataframe(df, {"year": years})
 
 
 def render_comparison_metrics(df: DataFrame) -> None:
-    current_year = get_current_year()
-    df = filter_dataframe(df, {"year": current_year})
+    selected_year = df["year"].max()
+    df = filter_dataframe(df, {"year": selected_year})
     distance, speed, time, hpm = (
         df["distance"].mean(),
         df["speed"].mean(),
         df["time_in_minutes"].mean(),
         df["average_heart_rate"].mean(),
     )
+    year_description = f"in {selected_year}"
     metrics_dict = {
-        "Current Year Average Distance": f"{distance:.02f} km",
-        "Current Year Average Pace": transform_speed_to_pace_prettified(speed),
-        "Current Year Average Time": transform_seconds_to_hour_minutes_seconds_format(
+        f"Average Distance {year_description}": f"{distance:.02f} km",
+        f"Average Pace {year_description}": transform_speed_to_pace_prettified(speed),
+        f"Average Time {year_description}": transform_seconds_to_hour_minutes_seconds_format(
             time * 60
         ),
-        "Current Year Average HPM": f"{hpm:.0f}",
+        f"Average HPM {year_description}": f"{hpm:.0f}",
     }
     metrics = [
         Metric(label=label, value=value) for label, value in metrics_dict.items()
@@ -55,6 +63,7 @@ def main() -> None:
     breadcrumbs(__file__)
     st.header("Comparison")
     df = load_running_df()
+    df = filter_df_by_running_requirement(df)
     render_comparison_metrics(df)
     render_comparison_dashboard(df)
 

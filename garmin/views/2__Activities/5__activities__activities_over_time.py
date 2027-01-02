@@ -4,6 +4,7 @@ import streamlit as st
 from pandas import DataFrame
 
 from garmin.charts.tools import create_gantt_chart, create_heat_map_monthly_axis
+from garmin.etl.model import ACTIVITY_COLORS
 from garmin.streamlit_helpers.components import time_window_provider, track_visit
 from garmin.streamlit_helpers.load import load_activity_df
 from garmin.streamlit_helpers.model import (
@@ -66,7 +67,9 @@ def get_gantt_filters(df: DataFrame) -> dict[str, Any]:
 
 def show_activities_timeline(df: DataFrame) -> None:
     gantt_df = get_gantt_df(df, "date")
-    fig = create_gantt_chart(gantt_df, "date", "date_end", "activity_type")
+    fig = create_gantt_chart(
+        gantt_df, "date", "date_end", "activity_type", ACTIVITY_COLORS
+    )
     st.plotly_chart(fig, width="stretch", height=300)
 
 
@@ -168,7 +171,7 @@ def main() -> None:
     render_activities_metrics(df)
     grid = create_grid([GridConfig(columns=1), GridConfig(columns=1)])
     with grid[0][0]:
-        date_range = time_window_provider(default="YTD")
+        date_range = time_window_provider(default="Last Year To Date")
         gantt_df = filter_dataframe_by_range(df, "date", date_range)
         show_activities_timeline(gantt_df)
     with grid[1][0]:

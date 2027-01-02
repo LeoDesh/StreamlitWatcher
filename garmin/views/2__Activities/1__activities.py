@@ -128,8 +128,6 @@ def render_activity_history(df: DataFrame) -> None:
 
 def render_activity_histogram(df: DataFrame) -> None:
     st.header("Activity Histogram")
-    year = get_current_month().year
-    df = filter_dataframe(df, {"year": year})
     agg_df = aggregate_df_named_column(
         df,
         "activity_type",
@@ -141,7 +139,7 @@ def render_activity_histogram(df: DataFrame) -> None:
     agg_df.columns = [prettify(col) for col in agg_df.columns]
     fig = create_histogram(
         agg_df,
-        f"Exercised Activities in {year}",
+        "Exercised Activities in selected time range",
         "%{y} %{x} units exercised<extra></extra>",
     )
     event = st.plotly_chart(
@@ -170,7 +168,7 @@ def main() -> None:
     df = load_activity_df()
     render_activities_metrics(df)
     with st.expander(label="Time Window Selection", expanded=False):
-        date_range = time_window_provider(default="YTD")
+        date_range = time_window_provider(default="Last Year To Date")
         df = filter_dataframe_by_range(df, "date", date_range)
     with st.container(border=True):
         state = get_segmented_control_state(

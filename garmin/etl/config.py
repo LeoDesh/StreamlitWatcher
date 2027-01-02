@@ -1,6 +1,8 @@
 from enum import StrEnum, auto
 from pathlib import Path
 
+from garmin.etl.model import Activity
+
 DATA_PATH = Path("garmin/etl/data/")
 EXAMPLE_PATH = Path("garmin/etl/example/")
 ACTIVITY_FILE_PATH = DATA_PATH / "Activities.csv"
@@ -9,32 +11,34 @@ STEPS_DATA_FILE = DATA_PATH / "Steps.csv"
 
 MIN_YEAR = 2022
 MIN_DISTANCE = 2.5
+
+
 ACTIVITY_TYPE_MAPPING = {
-    "Laufen": "Running",
-    "Cardio": "Cardio",
-    "Skifahren": "Skiing",
-    "Badminton": "Badminton",
-    "Tennis": "Tennis",
-    "Gehen": "Walking",
-    "Laufbandtraining": "Treadmill",
-    "Radfahren": "Cycling",
-    "Indoor Cycling": "Indoor Cycling",
-    "Schwimmen": "Swimming",
-    "Sontige": "Cardio",
+    "Laufen": Activity.RUNNING,
+    "Cardio": Activity.CARDIO,
+    "Skifahren": Activity.SKIING,
+    "Badminton": Activity.BADMINTON,
+    "Tennis": Activity.TENNIS,
+    "Gehen": Activity.WALKING,
+    "Laufbandtraining": Activity.TREADMILL,
+    "Radfahren": Activity.CYCLING,
+    "Indoor Cycling": Activity.INDOOR_CYCLING,
+    "Schwimmen": Activity.SWIMMING,
+    "Sontige": Activity.CARDIO,
 }
 
 ACTIVITY_TRANSLATION_MAPPING = {
-    "FB": "Football",
-    "Padel": "Padel",
-    "Schwimmen": "Swimming",
-    "Tennis": "Tennis",
-    "Indoor Cycling": "Indoor Cycling",
-    "Badminton": "Badminton",
-    "Wandern": "Hiking",
+    "FB": Activity.FOOTBALL,
+    "Padel": Activity.PADEL,
+    "Schwimmen": Activity.SWIMMING,
+    "Tennis": Activity.TENNIS,
+    "Indoor Cycling": Activity.INDOOR_CYCLING,
+    "Badminton": Activity.BADMINTON,
+    "Wandern": Activity.HIKING,
 }
 
 
-class Activity(StrEnum):
+class ActivityAttribute(StrEnum):
     ID = auto()
     ACTIVITY_TYPE = auto()
     DATE = auto()
@@ -50,16 +54,16 @@ class Activity(StrEnum):
 
 
 GARMIN_COLUMNS = {
-    "ID": Activity.ID,
-    "Aktivitätstyp": Activity.ACTIVITY_TYPE,
-    "Datum": Activity.DATE,
-    "Titel": Activity.TITLE,
-    "Distanz": Activity.DISTANCE,
-    "Kalorien": Activity.CALORIES,
-    "Gesamtzeit": Activity.TIME,
-    "Ø Herzfrequenz": Activity.AVERAGE_HEART_RATE,
-    "Maximale Herzfrequenz": Activity.MAX_HEART_RATE,
-    "Ø Geschwindigkeit": Activity.AVERAGE_PACE,
-    "Maximale Geschwindigkeit": Activity.MAX_PACE,
-    "Schritte": Activity.STEPS,
+    "ID": ActivityAttribute.ID,
+    "Aktivitätstyp": ActivityAttribute.ACTIVITY_TYPE,
+    "Datum": ActivityAttribute.DATE,
+    "Titel": ActivityAttribute.TITLE,
+    "Distanz": ActivityAttribute.DISTANCE,
+    "Kalorien": ActivityAttribute.CALORIES,
+    "Gesamtzeit": ActivityAttribute.TIME,
+    "Ø Herzfrequenz": ActivityAttribute.AVERAGE_HEART_RATE,
+    "Maximale Herzfrequenz": ActivityAttribute.MAX_HEART_RATE,
+    "Ø Geschwindigkeit": ActivityAttribute.AVERAGE_PACE,
+    "Maximale Geschwindigkeit": ActivityAttribute.MAX_PACE,
+    "Schritte": ActivityAttribute.STEPS,
 }

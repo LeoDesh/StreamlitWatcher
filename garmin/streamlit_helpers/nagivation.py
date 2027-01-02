@@ -1,6 +1,8 @@
+from os import getenv
 from pathlib import Path
 
 import streamlit as st
+from dotenv import load_dotenv
 from streamlit import page_link
 from streamlit.navigation.page import StreamlitPage
 from streamlit.web.bootstrap import load_config_options
@@ -27,6 +29,9 @@ from garmin.utils.path_utils import (
     get_url_path,
     look_for_page_in_folder,
 )
+
+load_dotenv()
+ERROR_DETAILS = getenv("ERROR_DETAILS") or "none"
 
 
 def generate_page_from_file_path(file: Path, parent_folder: str = "") -> StreamlitPage:
@@ -88,6 +93,7 @@ def set_app_config() -> None:
         "theme.showWidgetBorder": True,
     }
     load_config_options(flag_options)
+    st.set_option("client.showErrorDetails", ERROR_DETAILS)
 
 
 def get_navigation() -> StreamlitPage:
