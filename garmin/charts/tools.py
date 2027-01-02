@@ -190,7 +190,11 @@ def create_hpm_pace_chart(df: DataFrame, title: str) -> Figure:
 
 
 def create_gantt_chart(
-    df: DataFrame, start_date_column: str, end_date_column: str, category_col: str
+    df: DataFrame,
+    start_date_column: str,
+    end_date_column: str,
+    category_col: str,
+    color_mapping: dict[str, str],
 ) -> Figure:
     fig = px.timeline(
         df,
@@ -198,6 +202,7 @@ def create_gantt_chart(
         x_end=end_date_column,
         y=category_col,
         color=category_col,
+        color_discrete_map=color_mapping,
     )
     fig.update_layout(
         height=400,

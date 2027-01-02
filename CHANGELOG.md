@@ -5,6 +5,7 @@
 - stop displaying full error msg
 - comparison displays latest year, only when there are sufficient runs
 - fixing showing "rerun" in prod
+- color assignment for activities
 
 ### 0.6.6
 

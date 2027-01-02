@@ -314,20 +314,15 @@ def render_run_dialog(selected_month: date, df: DataFrame, page_size: int = 3) -
     if df.empty:
         st.info("In the selected timeframe there is no data available.")
     else:
-        top_days_column, chart_column = st.columns([1, 1])
+        top_days_column, chart_column = st.columns([2, 1])
         with top_days_column:
-            sort_selection = {
-                "day": "day",
-                "distance": "distance",
-                "average_pace": "speed",
-                "time": "time_in_minutes",
-            }
+            attribute_list = ["day", *get_activity_metrics("Running")]
             render_metrics_in_dialog(
                 df,
                 page_size,
                 "monthly_run_pagination",
-                attribute_list=list(sort_selection.keys()),
-                sort_selection=sort_selection,
+                attribute_list=attribute_list,
+                sort_selection=attribute_list,
                 sort_index=1,
             )
         with chart_column:

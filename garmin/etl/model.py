@@ -26,6 +26,7 @@ class Activity(StrEnum):
     TENNIS = auto()
     TREADMILL = auto()
     WALKING = auto()
+    UNKNOWN = auto()
 
     @classmethod
     def _missing_(cls, value: Any) -> Self | None:
@@ -47,46 +48,51 @@ class Activity(StrEnum):
                     return True
         return False
 
-    @property
-    def prettify(self) -> str:
-        return prettify(self.value)
-
     def get_activity_metrics(self) -> list[str]:
         return [*self.get_individual_activity_metrics(), *DEFAULT_ATTR_COLUMNS]
 
-    def get_individual_activity_metrics(self) -> list[str]: ...
+    def get_individual_activity_metrics(self) -> list[str]:
+        for activity_types, attributes in ACTIVITY_ATTR_COLUMN_MAPPING.items():
+            if self in activity_types:
+                return attributes
+        return []
 
 
 ACTIVITY_ATTR_COLUMN_MAPPING = {
-    ("Running", "Treadmill"): ["distance", "average_pace"],
-    ("Cardio", "Tennis", "Badminton", "Padel", "Hiking"): ["steps", "max_heart_rate"],
-    ("Skiing", "Swimming", "Football"): ["distance", "max_heart_rate"],
-    ("Cycling", "Indoor Cycling"): ["distance", "speed"],
+    (Activity.RUNNING, Activity.TREADMILL): ["distance", "average_pace"],
+    (
+        Activity.CARDIO,
+        Activity.TENNIS,
+        Activity.BADMINTON,
+        Activity.PADEL,
+        Activity.HIKING,
+        Activity.WALKING,
+    ): ["steps", "max_heart_rate"],
+    (Activity.SKIING, Activity.SWIMMING, Activity.FOOTBALL): [
+        "distance",
+        "max_heart_rate",
+    ],
+    (Activity.CYCLING, Activity.INDOOR_CYCLING): ["distance", "speed"],
 }
 
 ACTIVITY_COLORS: dict[Activity, str] = {
     Activity.BADMINTON: "#14B8A6",
-    Activity.CARDIO: "#BE3D3D",
-    Activity.CYCLING: "#2563EB",
+    Activity.TENNIS: "#0F684C",
+    Activity.PADEL: "#4DF50B",
     Activity.FOOTBALL: "#16A34A",
-    Activity.HIKING: "#404D48",
-    Activity.INDOOR_CYCLING: "#4F46E5",
-    Activity.PADEL: "#F59E0B",
-    Activity.RUNNING: "#F97316",
+    Activity.RUNNING: "#FF0000",
+    Activity.TREADMILL: "#BD0F2C",
+    Activity.CARDIO: "#C26315",
+    Activity.CYCLING: "#F50EA8",
+    Activity.INDOOR_CYCLING: "#41073E",
     Activity.SKIING: "#06B6D4",
-    Activity.SWIMMING: "#0284C7",
-    Activity.TENNIS: "#045038",
-    Activity.TREADMILL: "#FA042D",
-    Activity.WALKING: "#8B5CF6",
+    Activity.SWIMMING: "#0925C7",
+    Activity.WALKING: "#B2E205",
+    Activity.HIKING: "#776F01",
 }
 
 
-def get_color(activity: str) -> str:
-    activity = get_activity(activity)
-    return ACTIVITY_COLORS.get(activity, "#1F0C4D")
-
-
-def get_activity(activity: str) -> Activity:
+def get_activity(activity: str) -> Activity | None:
     return Activity.get_activity(activity)
 
 
@@ -95,16 +101,12 @@ def is_activity(activity: str) -> bool:
 
 
 def get_activity_metrics(activity: str) -> list[str]:
-    category = get_activity_category(activity)
-    specified_metric_columns = ACTIVITY_ATTR_COLUMN_MAPPING.get(category, [])
-    return [*specified_metric_columns, *DEFAULT_ATTR_COLUMNS]
-
-
-def get_activity_category(activity: str) -> tuple[str]:
-    for category in ACTIVITY_ATTR_COLUMN_MAPPING:
-        if activity in category:
-            return category
-    return ()
+    activity = get_activity(activity)
+    return (
+        activity.get_activity_metrics()
+        if not activity is None
+        else DEFAULT_ATTR_COLUMNS
+    )
 
 
 def filter_activity_mapping(activity_record: dict[str, Any]) -> dict[str, Any]:
